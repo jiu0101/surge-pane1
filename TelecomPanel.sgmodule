@@ -1,0 +1,22 @@
+#!name=📱 中国电信流量话费
+#!desc=Surge 首页 Panel, 显示电信话费余额、本月消费、总流量/通用/定向流量余量、积分和语音余量; 抓 App 查询凭据后存本机, 不上传 GitHub
+#!category=Panel
+#!author=Muse
+
+# 安装后必须开 Scripting / Rewrite / MitM, 并信任 Surge CA 证书。
+# 然后打开中国电信 App, 进“余量查询 / 话费账单”页刷新一次,
+# 收到“已抓到查询凭据”的通知, 面板就能刷出数据了。
+# token 失效后 (面板提示重新登录), 再打开 App 刷新一次即可。
+# 注意: 这个接口不返回套餐名称, 所以面板只显示流量分项, 不显示套餐名。
+# 电信 App 如做了证书锁定导致抓不到, 面板会一直提示没抓到凭据,
+# 那就只能用电信 App 或发短信 108 到 10001 查。
+
+[Panel]
+中国电信流量话费=script-name=中国电信流量话费,update-interval=3600
+
+[Script]
+中国电信流量话费=type=generic,timeout=15,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/TelecomPanel.js,argument=icon=phone.fill&color=#E11D48
+抓取电信查询凭据=type=http-request,pattern=^https:\/\/appfuwu\.189\.cn:9021\/query\/qryImportantData$,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/TelecomPanel.js,requires-body=true
+
+[MITM]
+hostname = %APPEND% appfuwu.189.cn
