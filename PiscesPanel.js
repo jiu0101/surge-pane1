@@ -87,10 +87,14 @@ $httpClient.get({ url: apiUrl, timeout: HTTP_TIMEOUT }, (error, response, data) 
 
     const summary = clean(d.summary);
     if (summary) lines.push(summary);
-    const overallText = clean(dim.overall && dim.overall.text);
-    if (overallText && overallText !== summary) {
-      lines.push(overallText.length > 70 ? overallText.slice(0, 70) + "…" : overallText);
-    }
+    const short = (text, n) => {
+      const t = clean(text);
+      return t.length > n ? t.slice(0, n) + "…" : t;
+    };
+    const loveText = short(dim.love && dim.love.text, 36);
+    if (loveText) lines.push("爱情: " + loveText);
+    const careerText = short(dim.career && dim.career.text, 36);
+    if (careerText) lines.push("事业: " + careerText);
 
     const date = d.date ? d.date.slice(5) : "";
     $done({
