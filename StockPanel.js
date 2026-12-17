@@ -9,6 +9,8 @@
     NVDA 137.77 +14.49 +11.75% (2026-12-18 查到的数据)
   注意: 东财这个接口是延时行情 (约 15 分钟延迟), 不是逐笔实时,
   盘中看大概涨跌够用, 盘后显示的是当日收盘涨跌。
+  交易所代码: 105 纳斯达克, 106 纽交所, 107 美交所 (VOO 是美交所 ETF, 用 107)。
+  写错交易所代码接口就返回空, 之前台积电/诺基亚/可口可乐/甲骨文就是这么丢的。
   参数(argument, 都可省略):
     icon=chart.line.uptrend.xyaxis&color=#10B981
   刷新间隔在 .sgmodule 里设置, 默认 900 秒 (15 分钟)
@@ -16,20 +18,21 @@
 
 const TITLE = "📈 美股行情";
 const SYMBOLS = [
-  ["QQQM", "纳斯达克100ETF"],
-  ["VOO", "标普500ETF"],
-  ["MU", "美光"],
-  ["AVGO", "博通"],
-  ["ORCL", "甲骨文"],
-  ["NVDA", "英伟达"],
-  ["TSM", "台积电"],
-  ["NOK", "诺基亚"],
-  ["KO", "可口可乐"],
-  ["MSFT", "微软"],
-  ["GOOGL", "谷歌"],
-  ["AAPL", "苹果"],
-  ["TSLA", "特斯拉"],
-  ["META", "Meta"],
+  // [代码, 中文名, 东财交易所代码: 105 纳斯达克 / 106 纽交所 / 107 美交所]
+  ["QQQM", "纳斯达克100ETF", "105"],
+  ["VOO", "标普500ETF", "107"],
+  ["MU", "美光", "105"],
+  ["AVGO", "博通", "105"],
+  ["ORCL", "甲骨文", "106"],
+  ["NVDA", "英伟达", "105"],
+  ["TSM", "台积电", "106"],
+  ["NOK", "诺基亚", "106"],
+  ["KO", "可口可乐", "106"],
+  ["MSFT", "微软", "105"],
+  ["GOOGL", "谷歌", "105"],
+  ["AAPL", "苹果", "105"],
+  ["TSLA", "特斯拉", "105"],
+  ["META", "Meta", "105"],
 ];
 
 const params = parseArgs(typeof $argument === "string" ? $argument : "");
@@ -58,7 +61,7 @@ function signed(n, digits) {
   return (v > 0 ? "+" : "") + v.toFixed(digits == null ? 2 : digits);
 }
 
-const secids = SYMBOLS.map((s) => "105." + s[0]).join(",");
+const secids = SYMBOLS.map((s) => s[2] + "." + s[0]).join(",");
 const url = "https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&secids=" + secids + "&fields=f12,f14,f2,f3,f4";
 $httpClient.get({ url: url, timeout: 10 }, (error, response, data) => {
   if (error) {
