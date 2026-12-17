@@ -1,0 +1,14 @@
+#!name=📈 美股行情
+#!desc=Surge 首页 Panel, 显示 QQQM、VOO、美光、博通、甲骨文、英伟达、台积电、诺基亚、可口可乐、微软、谷歌、苹果、特斯拉、Meta 的现价和涨跌幅; 数据源为东财延时行情, 约 15 分钟延迟
+#!category=Panel
+#!author=Muse
+
+# 数据源: 东财 push2 批量接口, 免 key。
+# 注意: 是延时行情 (约 15 分钟延迟), 不是逐笔实时, 盘后显示当日收盘涨跌。
+# 刷新间隔 15 分钟。
+
+[Panel]
+美股行情=script-name=美股行情,update-interval=900
+
+[Script]
+美股行情=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/StockPanel.js,argument=icon=chart.line.uptrend.xyaxis&color=#10B981
