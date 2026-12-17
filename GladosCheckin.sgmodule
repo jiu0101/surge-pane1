@@ -1,0 +1,16 @@
+#!name=GLaDOS 自动签到
+#!desc=每天 07:15 自动签到, 抓 Cookie 后存本机, 不上传 GitHub; 2026-11 后官方加了校验, 纯 HTTP 签到可能只得 1 分
+#!category=签到
+#!author=Muse
+
+# 安装后必须开 Scripting / Rewrite / MitM, 并信任 Surge CA 证书。
+# 然后在浏览器里登录一次 GLaDOS (glados.rocks) 并刷新页面, 收到
+# “已抓到登录凭据” 的通知就好了, 第二天 07:15 会自动签到。
+# 千万别把 Cookie 发给别人, 也别写进公开仓库。
+
+[Script]
+GLaDOS签到 = type=cron,cronexp="15 7 * * *",wake-system=1,timeout=30,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/GladosCheckin.js
+获取GLaDOS登录凭据 = type=http-request,pattern=^https:\/\/glados\.rocks\/api\/user\/status,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/GladosCheckin.js,requires-body=false
+
+[MITM]
+hostname = %APPEND% glados.rocks, glados.network, glados.one, glados.space, glados.cloud, glados.vip, glados-facility.com
