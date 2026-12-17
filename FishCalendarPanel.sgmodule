@@ -1,0 +1,13 @@
+#!name=🐟 摸鱼日历
+#!desc=Surge 首页 Panel, 显示离下班 / 离周末 / 离假期天数、今年本月进度和 Surge 启动时间
+#!category=Panel
+#!author=Muse
+
+# 下班时间默认 18:00, 想改在 argument 里改 off=17:30 这样的格式。
+# 刷新间隔 30 分钟。
+
+[Panel]
+摸鱼日历=script-name=摸鱼日历,update-interval=1800
+
+[Script]
+摸鱼日历=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/FishCalendarPanel.js,argument=off=18:00&icon=fish.fill&color=#0EA5E9
