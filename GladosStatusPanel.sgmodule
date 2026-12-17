@@ -1,0 +1,13 @@
+#!name=🚀 GLaDOS 流量到期
+#!desc=Surge 首页 Panel, 显示 GLaDOS 剩余天数、到期日期和今日已用流量, 用签到模块抓到的 Cookie, 不上传 GitHub
+#!category=Panel
+#!author=Muse
+
+# 先装 GLaDOS 自动签到模块并登录抓过凭据, 这个面板才能读到数据。
+# 刷新间隔 1 小时。
+
+[Panel]
+GLaDOS流量到期=script-name=GLaDOS流量到期,update-interval=3600
+
+[Script]
+GLaDOS流量到期=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/GladosStatusPanel.js,argument=icon=antenna.radiowaves.left.and.right&color=#8B5CF6
