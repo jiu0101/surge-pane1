@@ -82,8 +82,19 @@ $httpClient.get({ url: apiUrl, timeout: HTTP_TIMEOUT }, (error, response, data) 
     } else {
       lines.push("幸运数字 " + (lucky.number || "—") + "　幸运色 " + (lucky.color || "—"));
     }
-    if (lucky.color) lines.push("幸运色 " + lucky.color + "　贵人 " + (lucky.friend_sign || "—"));
+    if (lucky.color) lines.push("幸运色 " + lucky.color + "　贵人 " + (lucky.friend_sign || "—") + (lucky.enemy_sign ? "　不利 " + lucky.enemy_sign : ""));
     if (lucky.time) lines.push("吉时 " + formatLuckyTime(lucky.time) + "　方位 " + (lucky.direction || "—"));
+
+    // 今日宜做: 接口 tags 里的 suitable_* 翻译过来
+    const suitableMap = {
+      confession: "表白", date: "约会", investment: "投资", travel: "出行",
+      work: "工作", study: "学习", shopping: "购物", marriage: "结婚",
+      social: "社交", exercise: "运动", meeting: "开会", signing: "签约",
+    };
+    const suitable = (d.tags || [])
+      .filter((t) => typeof t === "string" && t.indexOf("suitable_") === 0)
+      .map((t) => suitableMap[t.slice("suitable_".length)] || t.slice("suitable_".length));
+    if (suitable.length > 0) lines.push("宜: " + suitable.join("、"));
 
     const summary = clean(d.summary);
     if (summary) lines.push(summary);
@@ -95,14 +106,42 @@ $httpClient.get({ url: apiUrl, timeout: HTTP_TIMEOUT }, (error, response, data) 
     if (loveText) lines.push("爱情: " + loveText);
     const careerText = short(dim.career && dim.career.text, 36);
     if (careerText) lines.push("事业: " + careerText);
+    const fortuneText = short(dim.fortune && dim.fortune.text, 36);
+    if (fortuneText) lines.push("财运: " + fortuneText);
+    const healthText = short(dim.health && dim.health.text, 36);
+    if (healthText) lines.push("健康: " + healthText);
 
-    const date = d.date ? d.date.slice(5) : "";
-    $done({
-      title: date ? TITLE + " · " + date : TITLE,
-      content: lines.join("\n"),
-      icon: ICON,
-      "icon-color": COLOR,
+    // 明日运势: 再查一次 date=tomorrow, 只显示星级、幸运数字/颜色和一句话
+    const tomorrowUrl = "https://tools.wktyl.com/api/horoscope/query?sign=" + encodeURIComponent(signParam) + "&date=tomorrow";
+    $httpClient.get({ url: tomorrowUrl, timeout: HTTP_TIMEOUT }, (_e2, _r2, data2) => {
+      try {
+        const j2 = JSON.parse(data2);
+        const d2 = j2 && j2.data;
+        if (d2 && d2.dimensions) {
+          const dim2 = d2.dimensions;
+          const lucky2 = d2.lucky || {};
+          const date2 = d2.date ? d2.date.slice(5) : "明日";
+          lines.push("—— 明日 " + date2 + " ——");
+          lines.push("综合 " + stars(dim2.overall && dim2.overall.score) + "　爱情 " + stars(dim2.love && dim2.love.score) + "　事业 " + stars(dim2.career && dim2.career.score));
+          lines.push("财运 " + stars(dim2.fortune && dim2.fortune.score) + "　健康 " + stars(dim2.health && dim2.health.score) + "　幸运数字 " + (lucky2.number || "—"));
+          if (lucky2.color) lines.push("幸运色 " + lucky2.color + "　贵人 " + (lucky2.friend_sign || "—"));
+          const summary2 = clean(d2.summary);
+          if (summary2) lines.push(summary2);
+        }
+      } catch (_) {}
+      finish();
     });
+
+    function finish() {
+      const date = d.date ? d.date.slice(5) : "";
+      $done({
+        title: date ? TITLE + " · " + date : TITLE,
+        content: lines.join("\n"),
+        icon: ICON,
+        "icon-color": COLOR,
+      });
+    }
+    return;
   } catch (e) {
     fail(String((e && e.message) || e));
   }
