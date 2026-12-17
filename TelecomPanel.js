@@ -10,14 +10,15 @@
       流量 flowInfo.totalAmount / commonFlow / specialAmount 的 used / balance (单位 KB)
       积分 integralInfo.integral
       语音 voiceInfo.voiceDataInfo.used / total / balance
-    注意: 这个接口不返回套餐名称, 套餐名在另一条 v2 通道里, 所以本面板
-    只显示流量分项, 不显示套餐名。
+    注意: v1 接口不返回套餐名称, 套餐名只在 v2 通道里, 所以本面板
+    抓到 v1 时只显示流量分项, 抓到 v2 时才能显示套餐名。
 
   凭据不写在文件里, 也不上传 GitHub:
   安装模块后, 打开中国电信 App, 进“余量查询 / 话费账单”页刷新一次,
-  脚本会自动抓取这次查询请求的请求体 (含 token) 存到 Surge 本机的
+  脚本会自动抓取这次查询请求的 URL 和请求体 (含 token) 存到 Surge 本机的
   $persistentStore 里, 只有你的手机能读到。面板之后就拿这个 token
-  重放查询。token 失效后 (面板提示重新登录), 再打开 App 刷新一次即可。
+  原样重放查询, 抓的是 v1 还是 v2 通道就重放哪条, v2 通道还能带出套餐名。
+  token 失效后 (面板提示重新登录), 再打开 App 刷新一次即可。
 
   限制 (先说清楚):
   电信登录有设备信任校验 (错误码 3006) 和滑块/短信验证, Surge 脚本
@@ -30,8 +31,9 @@
 */
 
 const REQ_KEY = "telecom_req_body";
+const REQ_URL_KEY = "telecom_req_url";
 const COOKIE_KEY = "telecom_cookie";
-const QUERY_URL = "https://appfuwu.189.cn:9021/query/qryImportantData";
+const DEFAULT_QUERY_URL = "https://appfuwu.189.cn:9021/query/qryImportantData";
 
 function read(key) { try { return $persistentStore.read(key); } catch (_) { return null; } }
 function write(key, value) { try { $persistentStore.write(value, key); } catch (_) {} }
@@ -58,10 +60,17 @@ function timestampNow() {
 }
 
 // ---------- 1. 抓查询凭据: 中国电信 App 查余量/账单时触发 ----------
+// 抓两条通道, 哪条 App 实际走了就抓哪条:
+//   v1: https://appfuwu.189.cn:9021/query/qryImportantData
+//   v2: https://appfuwuhd.189.cn/query/qryUserUsage (带套餐名)
+// 只存请求体和 URL, 面板之后原样重放, 不猜接口格式。
 if (typeof $request !== "undefined" && $request && $request.url) {
   try {
+    const url = $request.url || "";
     const body = $request.body || "";
-    if (body && body.indexOf("qryImportantData") >= 0 && body.indexOf("token") >= 0) {
+    const isQuery = /\/query\/(qryImportantData|qryUserUsage)/.test(url);
+    if (isQuery && body && body.length > 20) {
+      write(REQ_URL_KEY, url.split("?")[0]);
       write(REQ_KEY, body);
       const headers = $request.headers || {};
       const cookie = headers.Cookie || headers.cookie || "";
@@ -77,15 +86,16 @@ if (typeof $request !== "undefined" && $request && $request.url) {
   const ICON = params.icon || "phone.fill";
   const COLOR = params.color || "#E11D48";
   const stored = read(REQ_KEY);
+  const storedUrl = read(REQ_URL_KEY) || DEFAULT_QUERY_URL;
   if (!stored) {
     $done({ title: TITLE, content: "❌ 还没抓到凭据\n请打开中国电信 App, 进余量查询页刷新一次", icon: "exclamationmark.triangle.fill", "icon-color": "#EF4444" });
   } else {
     let reqBody = null;
     try { reqBody = JSON.parse(stored); } catch (_) {}
-    if (!reqBody || !reqBody.headerInfos || !reqBody.headerInfos.token) {
+    if (!reqBody) {
       $done({ title: TITLE, content: "❌ 抓到的凭据不完整\n请重新打开中国电信 App 刷新一次", icon: "exclamationmark.triangle.fill", "icon-color": "#EF4444" });
     } else {
-      reqBody.headerInfos.timestamp = timestampNow();
+      if (reqBody.headerInfos) reqBody.headerInfos.timestamp = timestampNow();
       const headers = {
         "Accept": "application/json",
         "Content-Type": "application/json; charset=UTF-8",
@@ -93,7 +103,7 @@ if (typeof $request !== "undefined" && $request && $request.url) {
       };
       const cookie = read(COOKIE_KEY);
       if (cookie) headers["Cookie"] = cookie;
-      $httpClient.post({ url: QUERY_URL, headers: headers, body: JSON.stringify(reqBody), timeout: 15 }, (error, _response, data) => {
+      $httpClient.post({ url: storedUrl, headers: headers, body: JSON.stringify(reqBody), timeout: 15 }, (error, _response, data) => {
         if (error) {
           $done({ title: TITLE, content: "❌ 请求失败: " + error, icon: "exclamationmark.triangle.fill", "icon-color": "#EF4444" });
           return;
@@ -112,6 +122,9 @@ if (typeof $request !== "undefined" && $request && $request.url) {
         }
         const d = resp.data;
         const lines = [];
+        // v2 通道才有套餐名: productOFFInformation.content
+        const planName = d.productOFFInformation && d.productOFFInformation.content;
+        if (planName) lines.push("套餐 " + planName);
         const balInfo = (d.balanceInfo && d.balanceInfo.indexBalanceDataInfo) || {};
         let balance = toFloat(balInfo.balance);
         const arrear = toFloat(balInfo.arrear);
