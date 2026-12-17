@@ -1,0 +1,13 @@
+#!name=⏱️ Surge 启动时间
+#!desc=Surge 首页 Panel, 显示 Surge 启动于哪天几点、已运行多久
+#!category=Panel
+#!author=Muse
+
+# Surge 本身不给脚本提供真正的启动时间, 启动时间是本面板第一次刷到时记下来的, 存在本机, Surge 重启 / 重新安装后会重新计时。
+# 刷新间隔 30 分钟。
+
+[Panel]
+Surge启动时间=script-name=Surge启动时间,update-interval=1800
+
+[Script]
+Surge启动时间=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/SurgeUptimePanel.js,argument=icon=power&color=#10B981

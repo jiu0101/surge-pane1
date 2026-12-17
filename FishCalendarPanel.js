@@ -1,7 +1,7 @@
 /*
   摸鱼日历 · Surge Panel
   显示: 今天星期几、离下班多久、离周末几天、今年/本月过去了多少、
-        离下一个假期几天、Surge 启动时间 (首次刷到本面板的时间, 存在本机)
+        离下一个假期几天
   参数(argument, 都可省略):
     off=18:00          下班时间, 默认 18:00
     icon=fish.fill&color=#0EA5E9
@@ -9,7 +9,6 @@
 */
 
 const TITLE = "🐟 摸鱼日历";
-const FIRST_RUN_KEY = "fish_panel_first_run";
 
 const params = parseArgs(typeof $argument === "string" ? $argument : "");
 const ICON = params.icon || "fish.fill";
@@ -27,15 +26,9 @@ function parseArgs(str) {
   }
   return out;
 }
-function read(key) { try { return $persistentStore.read(key); } catch (_) { return null; } }
-function write(key, value) { try { $persistentStore.write(value, key); } catch (_) {} }
 function fmtDate(d) {
   const p = (n) => String(n).padStart(2, "0");
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-}
-function fmtTime(d) {
-  const p = (n) => String(n).padStart(2, "0");
-  return p(d.getHours()) + ":" + p(d.getMinutes());
 }
 function daysBetween(a, b) {
   const d1 = new Date(a.getFullYear(), a.getMonth(), a.getDate());
@@ -90,24 +83,9 @@ const holidayText = nextHoliday
   ? "离" + nextHoliday[0] + "还有 " + daysBetween(now, nextHoliday[1]) + " 天"
   : "";
 
-// Surge 启动时间: 首次刷到本面板的时间, 存在本机, Surge 重启 / 重新安装后会重新计时
-let firstRun = read(FIRST_RUN_KEY);
-if (!firstRun) {
-  firstRun = String(now.getTime());
-  write(FIRST_RUN_KEY, firstRun);
-}
-const started = new Date(parseInt(firstRun, 10));
-const elapsedDays = Math.floor((now - started) / 86400000);
-const elapsedHours = Math.floor(((now - started) % 86400000) / 3600000);
-const uptimeText = elapsedDays > 0
-  ? "Surge 已运行 " + elapsedDays + " 天 " + elapsedHours + " 小时"
-  : "Surge 已运行 " + elapsedHours + " 小时";
-
 const lines = [
   fmtDate(now) + " " + week + "　" + offText,
   weekendText + "　" + holidayText,
   "今年已过 " + yearPct + "%　本月已过 " + monthPct + "%",
-  "Surge 启动于 " + fmtDate(started) + " " + fmtTime(started),
-  uptimeText,
 ];
 $done({ title: TITLE, content: lines.join("\n"), icon: ICON, "icon-color": COLOR });
