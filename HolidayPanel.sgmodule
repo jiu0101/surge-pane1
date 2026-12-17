@@ -1,0 +1,13 @@
+#!name=📅 节假日倒计时
+#!desc=Surge 首页 Panel, 显示最近 3 个节假日倒计时, 每小时刷新, 纯本地计算不联网
+#!category=Panel
+#!author=Muse
+
+# 已按 GitHub 仓库 jiu0101/surge-pane1 写好, 直接用就行。
+# 2027 年假期按国务院办公厅通知 (国办发明电〔2026〕10 号)。
+
+[Panel]
+节假日倒计时=script-name=节假日倒计时,update-interval=3600
+
+[Script]
+节假日倒计时=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/HolidayPanel.js,argument=icon=calendar&color=#F59E0B
