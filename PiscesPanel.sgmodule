@@ -1,0 +1,13 @@
+#!name=♓ 双鱼座今日运势
+#!desc=Surge 首页 Panel, 每天显示双鱼座运势、星级与幸运色/数字, 每小时刷新
+#!category=Panel
+#!author=Muse
+
+# 安装前请先把 PiscesPanel.js 上传到 GitHub 仓库 jiu0101/surge-pane1
+# (公开仓库, 默认 main 分支), 下面已按这个地址写好, 直接用就行。
+
+[Panel]
+双鱼座今日运势=script-name=双鱼座今日运势,update-interval=3600
+
+[Script]
+双鱼座今日运势=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/PiscesPanel.js,argument=icon=moon.stars&color=#7C8CF8
