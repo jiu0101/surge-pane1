@@ -69,7 +69,7 @@ try {
     upcoming.push({ name: h[0], start: start, end: end, days: days, left: left, total: h[3], note: h[4] });
   }
   upcoming.sort((a, b) => a.days - b.days);
-  const next3 = upcoming.slice(0, 3);
+  const next3 = upcoming.slice(0, 5);
 
   if (next3.length === 0) {
     $done({ title: TITLE, content: "暂无节假日数据, 请更新脚本", icon: ERROR_ICON, "icon-color": ERROR_COLOR });
