@@ -1,0 +1,15 @@
+#!name=🎵 QQ音乐 签到与金币领奖
+#!desc=Surge 适配版 (原作 TG@ZenMoFiShi v2.0.1)，每 5 分钟一轮：签到、领金币任务奖励、抽奖；需先在 QQ 音乐 App 打开金币签到页抓登录状态
+#!category=签到
+#!author=Muse (原作 TG@ZenMoFiShi)
+
+# 原 QX 脚本改的 Surge 版：QX 的 $prefs/$task.fetch/$notify 已在 QQMusic.js 里转成 Surge 的写法，原逻辑未动。
+# 用法：装好模块后在 QQ 音乐 App 里打开金币签到页一次，脚本会自动抓登录状态；之后每 5 分钟跑一轮。
+# 抓登录状态要开 HTTPS 解密并信任证书 (MITM: u6.y.qq.com)。
+
+[Script]
+QQ音乐全部任务 = type=cron,cronexp="0,5,10,15,20,25,30,35,40,45,50,55 * * * *",wake-system=1,timeout=60,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/QQMusic.js
+QQ音乐登录抓取 = type=http-request,pattern=^https:\/\/u6\.y\.qq\.com\/cgi-bin\/musics\.fcg\?(?:[^&]*&)*_webcgikey=GetSignInSummary(?:_[A-Za-z0-9_]+)?(?:&|$),requires-body=1,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/QQMusic.js
+
+[MITM]
+hostname = u6.y.qq.com
