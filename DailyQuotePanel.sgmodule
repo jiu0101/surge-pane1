@@ -1,0 +1,13 @@
+#!name=💬 每日一言
+#!desc=Surge 首页 Panel, 每次刷新随机换一句一言, 每小时刷新
+#!category=Panel
+#!author=Muse
+
+# 安装前请先把 DailyQuotePanel.js 上传到 GitHub 仓库 yoo678/surge-pane1
+# (公开仓库, 默认 main 分支), 下面已按这个地址写好, 直接用就行。
+
+[Panel]
+每日一言=script-name=每日一言,update-interval=3600
+
+[Script]
+每日一言=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/DailyQuotePanel.js,argument=icon=quote.bubble&color=#F59E0B

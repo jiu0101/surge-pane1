@@ -3,11 +3,11 @@
 #!category=Panel
 #!author=Muse
 
-# 安装前请先把 PiscesPanel.js 上传到 GitHub 仓库 jiu0101/surge-pane1
+# 安装前请先把 PiscesPanel.js 上传到 GitHub 仓库 yoo678/surge-pane1
 # (公开仓库, 默认 main 分支), 下面已按这个地址写好, 直接用就行。
 
 [Panel]
 双鱼座今日运势=script-name=双鱼座今日运势,update-interval=3600
 
 [Script]
-双鱼座今日运势=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/PiscesPanel.js,argument=icon=moon.stars&color=#7C8CF8
+双鱼座今日运势=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/PiscesPanel.js,argument=icon=moon.stars&color=#7C8CF8

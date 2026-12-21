@@ -10,4 +10,4 @@
 GLaDOS流量到期=script-name=GLaDOS流量到期,update-interval=3600
 
 [Script]
-GLaDOS流量到期=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/jiu0101/surge-pane1/main/GladosStatusPanel.js,argument=icon=antenna.radiowaves.left.and.right&color=#8B5CF6
+GLaDOS流量到期=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/GladosStatusPanel.js,argument=icon=antenna.radiowaves.left.and.right&color=#8B5CF6
