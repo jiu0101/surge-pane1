@@ -1,7 +1,8 @@
 /*
   今日利与小人 · Surge Panel
-  回答五个问题: 今天利我还是不利我 / 有没有小人害我 / 会不会发生口舌是非 /
-  穿什么衣服带来好运 / 太岁 (今年谁犯太岁、今天冲什么)。
+  回答: 今天利我还是不利我 / 有没有小人害我 / 会不会发生口舌是非 /
+  穿什么衣服带来好运 / 太岁 (今年谁犯太岁、今天冲什么) /
+  再加事业、工作、人际关系。
   数据源: 闲言 API / 魅族日历源, 无需 key (和双鱼座运势面板同一个接口)
   https://tools.wktyl.com/api/horoscope/query?sign=pisces&date=today
   规则 (都在代码里写明了, 不是凭空编的):
@@ -113,6 +114,11 @@ function clean(text) {
   return String(text || "").replace(/\s+/g, " ").trim();
 }
 
+function short(text, n) {
+  const t = clean(text);
+  return t.length > n ? t.slice(0, n) + "…" : t;
+}
+
 function formatLuckyTime(text) {
   // "pm:3:00--5:00" -> "15:00-17:00"
   const m = String(text || "").match(/^(am|pm):(\d{1,2}):(\d{2})--(\d{1,2}):(\d{2})$/i);
@@ -163,13 +169,30 @@ $httpClient.get({ url: apiUrl, timeout: HTTP_TIMEOUT }, (error, response, data) 
     const disputeWords = ["纷争", "争执", "冲突", "口舌", "纠纷", "调解", "争吵", "矛盾"];
     const hit = disputeWords.filter((w) => allText.indexOf(w) >= 0);
     if (hit.length > 0) {
-      const careerText = clean(dim.career && dim.career.text);
-      if (careerText) lines.push("🗣️ 口舌: " + careerText.slice(0, 40) + (careerText.length > 40 ? "…" : ""));
-      lines.push("今天可能有口舌，但你是调解的一方，不是主角；少掺和，别站队");
+      lines.push("🗣️ 口舌: 今天可能有口舌，但你是调解的一方，不是主角；少掺和，别站队");
     } else if (overall >= 4) {
       lines.push("🗣️ 口舌: 今天没看到口舌的迹象，说话顺");
     } else {
       lines.push("🗣️ 口舌: 今天运势一般，说话先过脑，少接话茬");
+    }
+
+    // 3b. 事业 / 工作 / 人际关系
+    // 接口只有事业一个维度, 工作就是事业运势的文本; 人际关系从事业文本里
+    // 找 同事/合作/朋友/团队 这些词, 没有就用贵人星座 + 综合星级来推断。
+    const careerText = clean(dim.career && dim.career.text);
+    if (careerText) lines.push("💼 工作: " + short(careerText, 60));
+    // 人际不重复贴事业那句话, 用贵人星座 + 文本里的关系词拼一句
+    const peopleParts = [];
+    if (lucky.friend_sign) peopleParts.push("贵人" + lucky.friend_sign);
+    if (careerText.indexOf("同事") >= 0) peopleParts.push("今天同事信赖你");
+    if (careerText.indexOf("合作") >= 0 || careerText.indexOf("团队") >= 0) peopleParts.push("适合合作");
+    if (lucky.enemy_sign) peopleParts.push("少惹" + lucky.enemy_sign);
+    if (peopleParts.length > 0) {
+      lines.push("👥 人际: " + peopleParts.join("，") + (overall >= 4 ? "，人际顺" : ""));
+    } else if (overall >= 4) {
+      lines.push("👥 人际: 今天人际顺，说话做事都容易得人帮");
+    } else {
+      lines.push("👥 人际: 今天少说话多做事，别掺和别人的事");
     }
 
     // 5. 太岁 + 今日冲煞 (纯算, 不靠接口)
