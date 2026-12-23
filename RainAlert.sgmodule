@@ -1,0 +1,12 @@
+#!name=🌧️ 有雨提醒
+#!desc=Surge 定时脚本, 每 30 分钟查一次, 未来一小时要下雨才推一次通知, 同一场雨只推一次, 不下雨不打扰, 半夜 23:00-06:00 不推; 数据源为 Open-Meteo, 免 key。注意: 只有 Surge 开着时才跑。
+#!category=Script
+#!author=Muse
+
+# 数据源: Open-Meteo 免费接口, 免 key, 位置默认桐乡 30.68, 120.61。
+# 未来一小时降水用 minutely_15, 每 15 分钟一个点。
+# 触发条件: 未来一小时内有降水量, 或降水概率 >= 50%。
+# 定时每 30 分钟一次。
+
+[Script]
+有雨提醒 = type=cron,cronexp="0,30 * * * *",wake-system=1,timeout=30,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/RainAlert.js,argument=icon=cloud.rain&color=#38BDF8
