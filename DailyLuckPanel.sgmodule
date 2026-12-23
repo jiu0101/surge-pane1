@@ -17,4 +17,4 @@
 今日利与小人 = script-name=今日利与小人,update-interval=3600
 
 [Script]
-今日利与小人 = type=generic,timeout=10,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/DailyLuckPanel.js,argument=icon=clover&color=#22C55E
+今日利与小人 = type=generic,timeout=10,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/DailyLuckPanel.js,argument=icon=clover&color=#22C55E&shengxiao=%E9%BC%A0
