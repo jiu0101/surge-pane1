@@ -2,7 +2,8 @@
   运势 · Surge Panel
   回答: 今天利我还是不利我 / 有没有小人害我 / 会不会发生口舌是非 /
   穿什么衣服带来好运 / 太岁 (今年谁犯太岁、今天冲什么) /
-  再加事业、工作、人际关系。
+  再加事业、工作、人际关系, 最后加化解 (口舌矛盾、太岁和不好的事
+  怎么化解)。
   数据源: 闲言 API / 魅族日历源, 无需 key (和双鱼座运势面板同一个接口)
   https://tools.wktyl.com/api/horoscope/query?sign=pisces&date=today
   规则 (都在代码里写明了, 不是凭空编的):
@@ -230,6 +231,26 @@ $httpClient.get({ url: apiUrl, timeout: HTTP_TIMEOUT }, (error, response, data) 
     if (lucky.color) {
       lines.push("👕 穿衣: 穿 " + lucky.color + " 系的衣服，带来好运");
     }
+    // 6. 化解: 口舌矛盾、太岁、不好的事
+    // 口舌有苗头就给口舌的化解; 犯太岁就给太岁的化解 (民俗: 安太岁、戴红绳;
+    // 实际: 大事稳一点, 话说清楚、钱写清楚、人别掺和);
+    // 太岁方按年支算: 子北、丑寅东北、卯东、辰巳东南、午南、未申西南、
+    // 酉西、戌亥西北, 岁破是太岁对面的方向。
+    const TAI_SUI_DIR = ["北", "东北", "东北", "东", "东南", "东南", "南", "西南", "西南", "西", "西北", "西北"];
+    const taiSuiDir = TAI_SUI_DIR[yearBranch];
+    const suiPoDir = TAI_SUI_DIR[(yearBranch + 6) % 12];
+    const resolve = [];
+    if (hit.length > 0) resolve.push("口舌: 别站队，听到抱怨别转述，重要的事留记录");
+    if (myShengxiao && seen[myShengxiao]) {
+      resolve.push("太岁: 安太岁、戴红绳，别在太岁" + taiSuiDir + "方动土，岁破" + suiPoDir + "方也别大修");
+    }
+    if (resolve.length > 0) {
+      lines.push("🧧 化解: " + resolve.join("；"));
+      lines.push("大事稳一点，话说清楚、钱写清楚、人别掺和");
+    } else {
+      lines.push("🧧 化解: 今天没什么要化解的，顺其自然");
+    }
+
     if (lucky.number) lines.push("幸运数字 " + lucky.number + (lucky.time ? "　吉时 " + formatLuckyTime(lucky.time) : "") + (lucky.direction ? "　方位 " + lucky.direction : ""));
 
     const date = d.date ? d.date.slice(5) : "";
