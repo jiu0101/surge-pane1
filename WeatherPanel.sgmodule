@@ -1,0 +1,14 @@
+#!name=🌦 天气面板
+#!desc=Surge 首页 Panel, 显示当前天气、最高最低温、未来一小时降水提示和强度、未来 6 小时逐小时预报和空气质量; 数据源为 Open-Meteo, 免 key。注意: Surge 不能像 Egern 那样把脚本小组件放到桌面上, 天气在 Surge 里只能是 App 内 Panel。
+#!category=Panel
+#!author=Muse
+
+# 数据源: Open-Meteo 免费接口, 免 key, 位置默认桐乡 30.68, 120.61。
+# 未来一小时降水用 minutely_15, 每 15 分钟一个点。
+# 刷新间隔 30 分钟。
+
+[Panel]
+天气面板=script-name=天气面板,update-interval=1800
+
+[Script]
+天气面板=type=generic,timeout=10,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/WeatherPanel.js,argument=icon=cloud.sun&color=#38BDF8
