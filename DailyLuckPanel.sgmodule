@@ -1,4 +1,4 @@
-#!name=🍀 今日利与小人
+#!name=🍀 运势
 #!desc=Surge 首页 Panel, 回答今天利我还是不利我、有没有小人害我、会不会发生口舌是非、穿什么衣服带来好运、太岁和今日冲煞, 再加事业、工作、人际关系; 数据源为闲言 API / 魅族日历源, 免 key, 默认双鱼座, 生肖已设为鼠。
 #!category=Panel
 #!author=Muse
@@ -14,7 +14,7 @@
 # 比如 shengxiao=鼠 (鼠/牛/虎/兔/龙/蛇/马/羊/猴/鸡/狗/猪)。
 
 [Panel]
-今日利与小人 = script-name=今日利与小人,update-interval=3600
+运势 = script-name=运势,update-interval=3600
 
 [Script]
-今日利与小人 = type=generic,timeout=10,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/DailyLuckPanel.js,argument=icon=clover&color=#22C55E&shengxiao=%E9%BC%A0
+运势 = type=generic,timeout=10,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/DailyLuckPanel.js,argument=icon=clover&color=#22C55E&shengxiao=%E9%BC%A0

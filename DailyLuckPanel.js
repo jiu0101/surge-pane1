@@ -1,5 +1,5 @@
 /*
-  今日利与小人 · Surge Panel
+  运势 · Surge Panel
   回答: 今天利我还是不利我 / 有没有小人害我 / 会不会发生口舌是非 /
   穿什么衣服带来好运 / 太岁 (今年谁犯太岁、今天冲什么) /
   再加事业、工作、人际关系。
@@ -30,7 +30,7 @@
 */
 
 const SIGN = "pisces";
-const TITLE = "🍀 今日利与小人";
+const TITLE = "🍀 运势";
 const HTTP_TIMEOUT = 8; // 秒
 const ERROR_ICON = "exclamationmark.triangle.fill";
 const ERROR_COLOR = "#EF4444";
