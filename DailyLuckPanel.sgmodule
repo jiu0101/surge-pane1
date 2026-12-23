@@ -1,0 +1,16 @@
+#!name=🍀 今日利与小人
+#!desc=Surge 首页 Panel, 回答今天利我还是不利我、有没有小人害我、会不会发生口舌是非、穿什么衣服带来好运; 数据源为闲言 API / 魅族日历源, 免 key, 默认双鱼座。
+#!category=Panel
+#!author=Muse
+
+# 数据源: 闲言 API / 魅族日历源, 免 key, 默认双鱼座。
+# 利与不利看综合运势星级 (>=4 利我, 3 平, <=2 不利);
+# 小人看接口的不利星座, 没有就是无明显对冲, 贵人是接口的友人星座;
+# 口舌是非从今日运势文本里找 纷争/争执/冲突/口舌/纠纷/调解 等词;
+# 穿衣看接口的幸运色。
+
+[Panel]
+今日利与小人 = script-name=今日利与小人,update-interval=3600
+
+[Script]
+今日利与小人 = type=generic,timeout=10,script-path=https://raw.githubusercontent.com/yoo678/surge-pane1/main/DailyLuckPanel.js,argument=icon=clover&color=#22C55E
